@@ -82,6 +82,12 @@ final class DataDictionary
         return null;
     }
 
+    /** @return list<string> refs of the products left out of the ApplyCartDiscount base */
+    public function getCartDiscountExcludedProductRefs(): array
+    {
+        return $this->load()['cart_discount_excluded_product_refs'];
+    }
+
     private function load(): array
     {
         if ($this->dictionary !== null) {
@@ -97,6 +103,7 @@ final class DataDictionary
             $raw['fields'] = array_replace($raw['fields'], $override['fields']);
             $raw['disabled'] = array_merge($raw['disabled'], $override['disabled']);
             $raw['disabled_hooks'] = array_merge($raw['disabled_hooks'], $override['disabled_hooks']);
+            $raw['cart_discount_excluded_product_refs'] = array_merge($raw['cart_discount_excluded_product_refs'], $override['cart_discount_excluded_product_refs']);
 
             //Union by hook code, the last module wins on the label (a project
             //override can refine the label of a base hook)
@@ -123,6 +130,7 @@ final class DataDictionary
             'joins' => $this->buildJoins($raw['joins']),
             'fields' => $this->buildFields($raw['fields']),
             'contexts' => $raw['contexts'],
+            'cart_discount_excluded_product_refs' => array_values(array_unique(array_map('strval', $raw['cart_discount_excluded_product_refs']))),
         ];
     }
 
@@ -163,6 +171,7 @@ final class DataDictionary
             'contexts' => $contexts,
             'disabled' => $content['disabled'] ?? [],
             'disabled_hooks' => $content['disabled_hooks'] ?? [],
+            'cart_discount_excluded_product_refs' => $content['cart_discount']['excluded_product_refs'] ?? [],
         ];
     }
 
