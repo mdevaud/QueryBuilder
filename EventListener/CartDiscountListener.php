@@ -185,18 +185,20 @@ final class CartDiscountListener implements EventSubscriberInterface
 
     private function getDiscountableTaxedAmount(Cart $cart, Country $country): float
     {
+        $total = (float) $cart->getTaxedAmount($country, false);
         $excludedProductRefs = $this->dataDictionary->getCartDiscountExcludedProductRefs();
-        $total = 0.0;
+
+        if ($excludedProductRefs === []) {
+            return $total;
+        }
 
         foreach ($cart->getCartItems() as $cartItem) {
             if (\in_array($cartItem->getProduct()?->getRef(), $excludedProductRefs, true)) {
-                continue;
+                $total -= (float) $cartItem->getTotalRealTaxedPrice($country);
             }
-
-            $total += (float) $cartItem->getTotalRealTaxedPrice($country);
         }
 
-        return $total;
+        return max(0.0, $total);
     }
 
     private function resolveDeliveryCountry(Session $session): Country

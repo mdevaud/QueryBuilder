@@ -130,7 +130,7 @@ final class DataDictionary
             'joins' => $this->buildJoins($raw['joins']),
             'fields' => $this->buildFields($raw['fields']),
             'contexts' => $raw['contexts'],
-            'cart_discount_excluded_product_refs' => array_values(array_unique(array_map('strval', $raw['cart_discount_excluded_product_refs']))),
+            'cart_discount_excluded_product_refs' => array_values(array_unique($raw['cart_discount_excluded_product_refs'])),
         ];
     }
 
@@ -156,6 +156,20 @@ final class DataDictionary
         return $files;
     }
 
+    /** @return list<string> */
+    private function normalizeProductRefs(mixed $refs): array
+    {
+        if (is_scalar($refs)) {
+            $refs = [$refs];
+        }
+
+        if (!is_array($refs)) {
+            return [];
+        }
+
+        return array_values(array_map('strval', array_filter($refs, 'is_scalar')));
+    }
+
     private function loadFile(string $path): array
     {
         $content = Yaml::parseFile($path) ?? [];
@@ -171,7 +185,7 @@ final class DataDictionary
             'contexts' => $contexts,
             'disabled' => $content['disabled'] ?? [],
             'disabled_hooks' => $content['disabled_hooks'] ?? [],
-            'cart_discount_excluded_product_refs' => $content['cart_discount']['excluded_product_refs'] ?? [],
+            'cart_discount_excluded_product_refs' => $this->normalizeProductRefs($content['cart_discount']['excluded_product_refs'] ?? []),
         ];
     }
 
